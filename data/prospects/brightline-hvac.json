@@ -1,0 +1,19 @@
+{
+  "company": "Brightline HVAC Services",
+  "website": "brightlinehvac.example",
+  "industry": "home services",
+  "employees": 28,
+  "location": "Phoenix, AZ",
+  "contact": {
+    "name": "Daniel Reyes",
+    "title": "Owner",
+    "email": "dan@brightlinehvac.example"
+  },
+  "pages": {
+    "about": "Brightline HVAC Services installs and repairs heating and cooling systems across the Phoenix valley. We offer 24/7 emergency AC repair during the summer.",
+    "careers": "Now hiring a dispatcher and a customer service rep to answer calls and schedule technicians.",
+    "reviews": "Called three times after hours and only got voicemail. They fixed the AC the next day and did a solid job.",
+    "news": "Brightline added six new service vans this year to keep up with demand."
+  },
+  "id": "brightline-hvac"
+}

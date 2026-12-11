@@ -1,0 +1,19 @@
+{
+  "company": "Northgate Manufacturing",
+  "website": "northgatemfg.example",
+  "industry": "manufacturing",
+  "employees": 900,
+  "location": "Grand Rapids, MI",
+  "contact": {
+    "name": "Alan Brooks",
+    "title": "Procurement Director",
+    "email": "abrooks@northgatemfg.example"
+  },
+  "pages": {
+    "about": "Northgate Manufacturing produces precision metal components for automotive suppliers.",
+    "careers": "Hiring CNC machinists and quality engineers for our second shift.",
+    "reviews": "Reliable supplier with consistent quality.",
+    "news": "Northgate invested in a new robotic welding line."
+  },
+  "id": "northgate-manufacturing"
+}

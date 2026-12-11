@@ -1,0 +1,19 @@
+{
+  "company": "Lumen Legal Partners",
+  "website": "lumenlegal.example",
+  "industry": "legal",
+  "employees": 15,
+  "location": "Columbus, OH",
+  "contact": {
+    "name": "Robert Hale",
+    "title": "Office Manager",
+    "email": "rhale@lumenlegal.example"
+  },
+  "pages": {
+    "about": "Lumen Legal Partners is a personal injury law firm offering free consultations. Our intake team reviews every new inquiry.",
+    "careers": "Hiring a part-time legal intake specialist to answer phones and evenings messages.",
+    "reviews": "I left a message on Saturday and nobody called me back until Tuesday.",
+    "news": "Lumen Legal Partners expanded its practice to include workers compensation cases."
+  },
+  "id": "lumen-legal"
+}

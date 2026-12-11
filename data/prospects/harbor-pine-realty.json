@@ -1,0 +1,19 @@
+{
+  "company": "Harbor & Pine Realty",
+  "website": "harborpinerealty.example",
+  "industry": "real estate",
+  "employees": 45,
+  "location": "Austin, TX",
+  "contact": {
+    "name": "Megan Ortiz",
+    "title": "Managing Broker",
+    "email": "megan@harborpinerealty.example"
+  },
+  "pages": {
+    "about": "Harbor & Pine Realty is an independent brokerage with 38 agents serving Austin and Round Rock. We opened our second office in Round Rock this spring. Our team handles buyers, sellers and first-time home owners.",
+    "careers": "We are hiring an Inside Sales Coordinator to respond to online leads and book showings. Experience with Zillow and Realtor.com leads preferred.",
+    "reviews": "Great agents, but it took two days to hear back after I filled out the form on the website. Once we connected, Jake was fantastic.",
+    "news": "Harbor & Pine Realty closed 410 transactions last year and was named a top 10 brokerage in Austin by the local business journal."
+  },
+  "id": "harbor-pine-realty"
+}

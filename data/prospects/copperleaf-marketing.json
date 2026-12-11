@@ -1,0 +1,19 @@
+{
+  "company": "Copperleaf Marketing",
+  "website": "copperleaf.example",
+  "industry": "marketing agency",
+  "employees": 22,
+  "location": "Denver, CO",
+  "contact": {
+    "name": "Priya Nair",
+    "title": "Head of Growth",
+    "email": "priya@copperleaf.example"
+  },
+  "pages": {
+    "about": "Copperleaf Marketing runs paid ads and lead generation campaigns for home builders and real estate teams across Colorado.",
+    "careers": "We are looking for an SDR to follow up with inbound leads and qualify discovery calls.",
+    "reviews": "Their campaigns brought us a lot of leads, but we struggled to follow up with all of them fast enough.",
+    "news": "Copperleaf launched a new lead generation package for home builders in January."
+  },
+  "id": "copperleaf-marketing"
+}
