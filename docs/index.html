@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Sales Outreach — Live Demo · Durga Kishor</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --line: #2a3340;
+    --text: #e8edf3; --muted: #94a1b2; --accent: #f5a524; --accent-soft: rgba(245,165,36,.14);
+    --good: #3ecf8e; --bad: #ff6b6b; --info: #7c8cff;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 20px 60px; }
+  h1 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 6px; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 720px; }
+  .byline { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .byline b { color: var(--text); }
+
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 14px; }
+  .pick button { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); cursor: pointer; text-align: left; }
+  .pick button small { display: block; color: var(--muted); font-size: 12px; }
+  .pick button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+  .pipeline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .node { padding: 8px 12px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted); transition: all .25s; }
+  .node.active { color: #111; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .node.done { color: var(--text); border-color: #3a4656; }
+  .node.loop { border-style: dashed; }
+  .arrow { color: #4b5666; font-size: 13px; }
+  .runbar { margin-left: auto; display: flex; gap: 8px; }
+  button.btn { font: inherit; font-size: 14px; border-radius: 10px; padding: 9px 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #141414; font-weight: 700; }
+  button.good { background: var(--good); border-color: var(--good); color: #0b1a12; font-weight: 700; }
+  button.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .runbar { margin-left: 0; width: 100%; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .panel h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .log { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+  .ev { background: var(--panel2); border-radius: 10px; padding: 9px 12px; font-size: 14px; animation: in .3s; }
+  .ev b { color: var(--accent); margin-right: 6px; }
+  .ev.human b { color: var(--good); }
+  .ev.warn { border-left: 3px solid var(--bad); }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+  .empty { color: var(--muted); font-size: 14px; }
+  .facts { margin-top: 14px; }
+  .fact { font-size: 13px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  .fact:last-child { border-bottom: 0; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 7px; border-radius: 99px; margin-right: 6px; background: var(--accent-soft); color: var(--accent); }
+  .tag.src { background: rgba(124,140,255,.14); color: var(--info); }
+  .score { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .meter { flex: 1; height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s; }
+  .score b { font-size: 22px; }
+  .reasons { font-size: 13px; color: var(--muted); margin: 6px 0 0; padding-left: 18px; }
+
+  label.f { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  input.subj, textarea.body { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  textarea.body { min-height: 300px; resize: vertical; line-height: 1.55; }
+  input.subj:focus, textarea.body:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .checks { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; font-size: 13px; }
+  .checks li::before { content: "✓"; color: var(--good); margin-right: 6px; font-weight: 700; }
+  .checks li.fail { color: var(--bad); }
+  .checks li.fail::before { content: "✗"; color: var(--bad); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .note { font-size: 13px; color: var(--muted); }
+  .fu { font-size: 13px; color: var(--muted); background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; white-space: pre-wrap; }
+  .fu b { color: var(--text); }
+  .outbox { margin-top: 12px; display: none; }
+  .outbox.show { display: block; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+  .stack span { font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); }
+  .disq { color: var(--bad); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Multi-Agent Sales Outreach — live demo</h1>
+    <p>A team of AI agents researches a company, decides whether it is a good fit, writes a personalized email with follow-ups, checks it for quality and compliance, and waits for a human to approve before anything is sent. Pick a company and press <b>Run agents</b>.</p>
+    <div class="byline">Built by <b>Durga Kishor</b> · Agentic AI Engineer · LangGraph · Multi-agent systems · Human-in-the-loop</div>
+  </header>
+
+  <div class="pick" id="pick" role="group" aria-label="Choose a company"></div>
+
+  <div class="pipeline" aria-label="Agent pipeline">
+    <span class="node" data-n="Researcher">Researcher</span><span class="arrow">→</span>
+    <span class="node" data-n="Analyst">Analyst</span><span class="arrow">→</span>
+    <span class="node" data-n="Writer">Writer</span><span class="arrow">⇄</span>
+    <span class="node loop" data-n="Reviewer">Reviewer</span><span class="arrow">→</span>
+    <span class="node" data-n="Human">Human approval</span><span class="arrow">→</span>
+    <span class="node" data-n="Sender">Sender</span>
+    <div class="runbar"><button class="btn primary" id="runBtn">Run agents</button></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h4>Agent activity</h4>
+      <div class="log" id="log" aria-live="polite"><div class="empty">Choose a company, then press Run agents.</div></div>
+      <div id="fitBox"></div>
+      <div class="facts" id="facts"></div>
+    </section>
+    <section class="panel" id="draftPanel">
+      <h4>Draft email · waiting for your approval</h4>
+      <div id="draftEmpty" class="empty">The draft appears here after the Reviewer passes it.</div>
+      <div id="draftUi" hidden>
+        <label class="f" for="subj">Subject</label>
+        <input class="subj" id="subj">
+        <label class="f" for="body" style="margin-top:10px">Body</label>
+        <textarea class="body" id="body"></textarea>
+        <ul class="checks" id="checks"></ul>
+        <div class="actions">
+          <button class="btn good" id="approveBtn">Approve &amp; queue</button>
+          <button class="btn danger" id="rejectBtn">Reject</button>
+          <span class="note" id="editNote"></span>
+        </div>
+        <div id="fus"></div>
+        <div class="outbox" id="outbox"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack"><span>LangGraph</span><span>Human-in-the-loop (interrupt)</span><span>Self-correcting critic loop</span><span>Grounded research</span><span>FastAPI</span><span>OpenAI (optional)</span><span>pytest + Playwright tested</span></div>
+  <p class="note" style="margin-top:12px">Sample companies are fictional. This demo replays runs recorded from the real agent graph in offline mode; the repo runs it live through the API.</p>
+</div>
+
+<script id="runs" type="application/json">[{"id": "harbor-pine-realty", "prospect": {"company": "Harbor & Pine Realty", "website": "harborpinerealty.example", "industry": "real estate", "employees": 45, "location": "Austin, TX", "contact": {"name": "Megan Ortiz", "title": "Managing Broker", "email": "megan@harborpinerealty.example"}, "pages": {"about": "Harbor & Pine Realty is an independent brokerage with 38 agents serving Austin and Round Rock. We opened our second office in Round Rock this spring. Our team handles buyers, sellers and first-time home owners.", "careers": "We are hiring an Inside Sales Coordinator to respond to online leads and book showings. Experience with Zillow and Realtor.com leads preferred.", "reviews": "Great agents, but it took two days to hear back after I filled out the form on the website. Once we connected, Jake was fantastic.", "news": "Harbor & Pine Realty closed 410 transactions last year and was named a top 10 brokerage in Austin by the local business journal."}, "id": "harbor-pine-realty"}, "offer": {"sender_name": "Durga Kishor", "sender_title": "AI Automation Engineer", "product": "AI lead response agents", "one_liner": "AI agents that answer every call, form and message in under a minute, qualify the lead and book the appointment, 24/7.", "demo_url": "durga1111dec-ship-it.github.io/voice-ai-agents", "target_industries": ["real estate", "home services", "legal", "marketing agency", "dental", "insurance"], "ideal_size": [5, 250], "value_props": {"slow_response": "answers every new lead in under a minute, even at night and on weekends", "missed_calls": "picks up every call after hours and books the job instead of sending it to voicemail", "hiring_intake": "handles first-response and qualification, so a new hire can focus on hot leads", "lead_volume": "follows up with every lead your campaigns generate, so none go cold", "growth": "scales lead handling as you add offices, vans or campaigns without adding headcount"}, "cta": "Open to a 15-minute call next week? I can show it working on a lead from your own website.", "opt_out": "If this isn't relevant, just reply \"no thanks\" and I won't follow up."}, "status": "awaiting_approval", "facts": [{"text": "Great agents, but it took two days to hear back after I filled out the form on the website.", "source": "reviews", "signal": "slow_response", "id": "F1"}, {"text": "We are hiring an Inside Sales Coordinator to respond to online leads and book showings.", "source": "careers", "signal": "hiring_intake", "id": "F2"}, {"text": "Experience with Zillow and Realtor.com leads preferred.", "source": "careers", "signal": "lead_volume", "id": "F3"}, {"text": "Harbor & Pine Realty closed 410 transactions last year and was named a top 10 brokerage in Austin by the local business journal.", "source": "news", "signal": "growth", "id": "F4"}, {"text": "We opened our second office in Round Rock this spring.", "source": "about", "signal": "growth", "id": "F5"}], "fit": {"score": 100, "qualified": true, "angle": "slow_response", "signals": ["slow_response", "hiring_intake", "lead_volume", "growth"], "reasons": ["target industry: real estate", "45 employees, inside ideal size", "buying signals: slow response, hiring intake, lead volume, growth"]}, "draft": {"subject": "Faster replies to Harbor & Pine Realty leads", "body": "Hi Megan,\n\nOne of your recent reviews said: \"Great agents, but it took two days to hear back after I filled out the form...\"\n\nI build AI lead response agents for teams like yours: it answers every new lead in under a minute, even at night and on weekends.\n\nYou can try a live demo here: durga1111dec-ship-it.github.io/voice-ai-agents\n\nOpen to a 15-minute call next week? I can show it working on a lead from your own website.\n\nBest,\nDurga Kishor\nAI Automation Engineer\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up.", "followups": [{"day": 3, "body": "Hi Megan, bumping this in case it got buried. The short version: an AI agent that answers every new lead in under a minute, even at night and on weekends. Happy to set it up on one of Harbor & Pine Realty's real leads so you can see it working.\n\nDurga Kishor"}, {"day": 7, "body": "Hi Megan, last note from me. If faster lead response isn't a priority right now, no problem. If it is, reply with a good time and I'll show you the demo live.\n\nDurga Kishor\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up."}], "facts_used": ["F1", "F2"]}, "trace": [{"agent": "Researcher", "summary": "Read 4 pages and found 5 buying signals.", "facts": [{"text": "Great agents, but it took two days to hear back after I filled out the form on the website.", "source": "reviews", "signal": "slow_response", "id": "F1"}, {"text": "We are hiring an Inside Sales Coordinator to respond to online leads and book showings.", "source": "careers", "signal": "hiring_intake", "id": "F2"}, {"text": "Experience with Zillow and Realtor.com leads preferred.", "source": "careers", "signal": "lead_volume", "id": "F3"}, {"text": "Harbor & Pine Realty closed 410 transactions last year and was named a top 10 brokerage in Austin by the local business journal.", "source": "news", "signal": "growth", "id": "F4"}, {"text": "We opened our second office in Round Rock this spring.", "source": "about", "signal": "growth", "id": "F5"}]}, {"agent": "Analyst", "summary": "Qualified: fit score 100/100.", "fit": {"score": 100, "qualified": true, "angle": "slow_response", "signals": ["slow_response", "hiring_intake", "lead_volume", "growth"], "reasons": ["target industry: real estate", "45 employees, inside ideal size", "buying signals: slow response, hiring intake, lead volume, growth"]}}, {"agent": "Writer", "summary": "Drafted email + 2 follow-ups using F1, F2"}, {"agent": "Reviewer", "summary": "Found 1 issue(s): Body is 129 words (max 120)."}, {"agent": "Writer", "summary": "Revised the draft to fix: too_long"}, {"agent": "Reviewer", "summary": "Passed all checks (98 words)."}], "send_preview": {"to": "megan@harborpinerealty.example", "sent_on": "2026-12-14", "followups": ["2026-12-17", "2026-12-21"], "summary": "Queued email to megan@harborpinerealty.example; follow-ups on 2026-12-17 and 2026-12-21."}}, {"id": "brightline-hvac", "prospect": {"company": "Brightline HVAC Services", "website": "brightlinehvac.example", "industry": "home services", "employees": 28, "location": "Phoenix, AZ", "contact": {"name": "Daniel Reyes", "title": "Owner", "email": "dan@brightlinehvac.example"}, "pages": {"about": "Brightline HVAC Services installs and repairs heating and cooling systems across the Phoenix valley. We offer 24/7 emergency AC repair during the summer.", "careers": "Now hiring a dispatcher and a customer service rep to answer calls and schedule technicians.", "reviews": "Called three times after hours and only got voicemail. They fixed the AC the next day and did a solid job.", "news": "Brightline added six new service vans this year to keep up with demand."}, "id": "brightline-hvac"}, "offer": {"sender_name": "Durga Kishor", "sender_title": "AI Automation Engineer", "product": "AI lead response agents", "one_liner": "AI agents that answer every call, form and message in under a minute, qualify the lead and book the appointment, 24/7.", "demo_url": "durga1111dec-ship-it.github.io/voice-ai-agents", "target_industries": ["real estate", "home services", "legal", "marketing agency", "dental", "insurance"], "ideal_size": [5, 250], "value_props": {"slow_response": "answers every new lead in under a minute, even at night and on weekends", "missed_calls": "picks up every call after hours and books the job instead of sending it to voicemail", "hiring_intake": "handles first-response and qualification, so a new hire can focus on hot leads", "lead_volume": "follows up with every lead your campaigns generate, so none go cold", "growth": "scales lead handling as you add offices, vans or campaigns without adding headcount"}, "cta": "Open to a 15-minute call next week? I can show it working on a lead from your own website.", "opt_out": "If this isn't relevant, just reply \"no thanks\" and I won't follow up."}, "status": "awaiting_approval", "facts": [{"text": "Called three times after hours and only got voicemail.", "source": "reviews", "signal": "missed_calls", "id": "F1"}, {"text": "We offer 24/7 emergency AC repair during the summer.", "source": "about", "signal": "missed_calls", "id": "F2"}, {"text": "Now hiring a dispatcher and a customer service rep to answer calls and schedule technicians.", "source": "careers", "signal": "hiring_intake", "id": "F3"}, {"text": "Brightline added six new service vans this year to keep up with demand.", "source": "news", "signal": "growth", "id": "F4"}], "fit": {"score": 90, "qualified": true, "angle": "missed_calls", "signals": ["missed_calls", "hiring_intake", "growth"], "reasons": ["target industry: home services", "28 employees, inside ideal size", "buying signals: missed calls, hiring intake, growth"]}, "draft": {"subject": "After-hours calls at Brightline HVAC Services", "body": "Hi Daniel,\n\nOne of your recent reviews said: \"Called three times after hours and only got voicemail\"\n\nI build AI lead response agents for teams like yours: it picks up every call after hours and books the job instead of sending it to voicemail.\n\nYou can try a live demo here: durga1111dec-ship-it.github.io/voice-ai-agents\n\nOpen to a 15-minute call next week? I can show it working on a lead from your own website.\n\nBest,\nDurga Kishor\nAI Automation Engineer\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up.", "followups": [{"day": 3, "body": "Hi Daniel, bumping this in case it got buried. The short version: an AI agent that picks up every call after hours and books the job instead of sending it to voicemail. Happy to set it up on one of Brightline HVAC Services's real leads so you can see it working.\n\nDurga Kishor"}, {"day": 7, "body": "Hi Daniel, last note from me. If faster lead response isn't a priority right now, no problem. If it is, reply with a good time and I'll show you the demo live.\n\nDurga Kishor\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up."}], "facts_used": ["F1", "F3"]}, "trace": [{"agent": "Researcher", "summary": "Read 4 pages and found 4 buying signals.", "facts": [{"text": "Called three times after hours and only got voicemail.", "source": "reviews", "signal": "missed_calls", "id": "F1"}, {"text": "We offer 24/7 emergency AC repair during the summer.", "source": "about", "signal": "missed_calls", "id": "F2"}, {"text": "Now hiring a dispatcher and a customer service rep to answer calls and schedule technicians.", "source": "careers", "signal": "hiring_intake", "id": "F3"}, {"text": "Brightline added six new service vans this year to keep up with demand.", "source": "news", "signal": "growth", "id": "F4"}]}, {"agent": "Analyst", "summary": "Qualified: fit score 90/100.", "fit": {"score": 90, "qualified": true, "angle": "missed_calls", "signals": ["missed_calls", "hiring_intake", "growth"], "reasons": ["target industry: home services", "28 employees, inside ideal size", "buying signals: missed calls, hiring intake, growth"]}}, {"agent": "Writer", "summary": "Drafted email + 2 follow-ups using F1, F3"}, {"agent": "Reviewer", "summary": "Found 1 issue(s): Body is 125 words (max 120)."}, {"agent": "Writer", "summary": "Revised the draft to fix: too_long"}, {"agent": "Reviewer", "summary": "Passed all checks (93 words)."}], "send_preview": {"to": "dan@brightlinehvac.example", "sent_on": "2026-12-14", "followups": ["2026-12-17", "2026-12-21"], "summary": "Queued email to dan@brightlinehvac.example; follow-ups on 2026-12-17 and 2026-12-21."}}, {"id": "lumen-legal", "prospect": {"company": "Lumen Legal Partners", "website": "lumenlegal.example", "industry": "legal", "employees": 15, "location": "Columbus, OH", "contact": {"name": "Robert Hale", "title": "Office Manager", "email": "rhale@lumenlegal.example"}, "pages": {"about": "Lumen Legal Partners is a personal injury law firm offering free consultations. Our intake team reviews every new inquiry.", "careers": "Hiring a part-time legal intake specialist to answer phones and evenings messages.", "reviews": "I left a message on Saturday and nobody called me back until Tuesday.", "news": "Lumen Legal Partners expanded its practice to include workers compensation cases."}, "id": "lumen-legal"}, "offer": {"sender_name": "Durga Kishor", "sender_title": "AI Automation Engineer", "product": "AI lead response agents", "one_liner": "AI agents that answer every call, form and message in under a minute, qualify the lead and book the appointment, 24/7.", "demo_url": "durga1111dec-ship-it.github.io/voice-ai-agents", "target_industries": ["real estate", "home services", "legal", "marketing agency", "dental", "insurance"], "ideal_size": [5, 250], "value_props": {"slow_response": "answers every new lead in under a minute, even at night and on weekends", "missed_calls": "picks up every call after hours and books the job instead of sending it to voicemail", "hiring_intake": "handles first-response and qualification, so a new hire can focus on hot leads", "lead_volume": "follows up with every lead your campaigns generate, so none go cold", "growth": "scales lead handling as you add offices, vans or campaigns without adding headcount"}, "cta": "Open to a 15-minute call next week? I can show it working on a lead from your own website.", "opt_out": "If this isn't relevant, just reply \"no thanks\" and I won't follow up."}, "status": "awaiting_approval", "facts": [{"text": "I left a message on Saturday and nobody called me back until Tuesday.", "source": "reviews", "signal": "slow_response", "id": "F1"}, {"text": "Hiring a part-time legal intake specialist to answer phones and evenings messages.", "source": "careers", "signal": "hiring_intake", "id": "F2"}, {"text": "Our intake team reviews every new inquiry.", "source": "about", "signal": "lead_volume", "id": "F3"}, {"text": "Lumen Legal Partners expanded its practice to include workers compensation cases.", "source": "news", "signal": "growth", "id": "F4"}], "fit": {"score": 100, "qualified": true, "angle": "slow_response", "signals": ["slow_response", "hiring_intake", "lead_volume", "growth"], "reasons": ["target industry: legal", "15 employees, inside ideal size", "buying signals: slow response, hiring intake, lead volume, growth"]}, "draft": {"subject": "Faster replies to Lumen Legal Partners leads", "body": "Hi Robert,\n\nOne of your recent reviews said: \"I left a message on Saturday and nobody called me back until Tuesday\"\n\nI build AI lead response agents for teams like yours: it answers every new lead in under a minute, even at night and on weekends.\n\nYou can try a live demo here: durga1111dec-ship-it.github.io/voice-ai-agents\n\nOpen to a 15-minute call next week? I can show it working on a lead from your own website.\n\nBest,\nDurga Kishor\nAI Automation Engineer\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up.", "followups": [{"day": 3, "body": "Hi Robert, bumping this in case it got buried. The short version: an AI agent that answers every new lead in under a minute, even at night and on weekends. Happy to set it up on one of Lumen Legal Partners's real leads so you can see it working.\n\nDurga Kishor"}, {"day": 7, "body": "Hi Robert, last note from me. If faster lead response isn't a priority right now, no problem. If it is, reply with a good time and I'll show you the demo live.\n\nDurga Kishor\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up."}], "facts_used": ["F1", "F2"]}, "trace": [{"agent": "Researcher", "summary": "Read 4 pages and found 4 buying signals.", "facts": [{"text": "I left a message on Saturday and nobody called me back until Tuesday.", "source": "reviews", "signal": "slow_response", "id": "F1"}, {"text": "Hiring a part-time legal intake specialist to answer phones and evenings messages.", "source": "careers", "signal": "hiring_intake", "id": "F2"}, {"text": "Our intake team reviews every new inquiry.", "source": "about", "signal": "lead_volume", "id": "F3"}, {"text": "Lumen Legal Partners expanded its practice to include workers compensation cases.", "source": "news", "signal": "growth", "id": "F4"}]}, {"agent": "Analyst", "summary": "Qualified: fit score 100/100.", "fit": {"score": 100, "qualified": true, "angle": "slow_response", "signals": ["slow_response", "hiring_intake", "lead_volume", "growth"], "reasons": ["target industry: legal", "15 employees, inside ideal size", "buying signals: slow response, hiring intake, lead volume, growth"]}}, {"agent": "Writer", "summary": "Drafted email + 2 follow-ups using F1, F2"}, {"agent": "Reviewer", "summary": "Found 1 issue(s): Body is 124 words (max 120)."}, {"agent": "Writer", "summary": "Revised the draft to fix: too_long"}, {"agent": "Reviewer", "summary": "Passed all checks (95 words)."}], "send_preview": {"to": "rhale@lumenlegal.example", "sent_on": "2026-12-14", "followups": ["2026-12-17", "2026-12-21"], "summary": "Queued email to rhale@lumenlegal.example; follow-ups on 2026-12-17 and 2026-12-21."}}, {"id": "copperleaf-marketing", "prospect": {"company": "Copperleaf Marketing", "website": "copperleaf.example", "industry": "marketing agency", "employees": 22, "location": "Denver, CO", "contact": {"name": "Priya Nair", "title": "Head of Growth", "email": "priya@copperleaf.example"}, "pages": {"about": "Copperleaf Marketing runs paid ads and lead generation campaigns for home builders and real estate teams across Colorado.", "careers": "We are looking for an SDR to follow up with inbound leads and qualify discovery calls.", "reviews": "Their campaigns brought us a lot of leads, but we struggled to follow up with all of them fast enough.", "news": "Copperleaf launched a new lead generation package for home builders in January."}, "id": "copperleaf-marketing"}, "offer": {"sender_name": "Durga Kishor", "sender_title": "AI Automation Engineer", "product": "AI lead response agents", "one_liner": "AI agents that answer every call, form and message in under a minute, qualify the lead and book the appointment, 24/7.", "demo_url": "durga1111dec-ship-it.github.io/voice-ai-agents", "target_industries": ["real estate", "home services", "legal", "marketing agency", "dental", "insurance"], "ideal_size": [5, 250], "value_props": {"slow_response": "answers every new lead in under a minute, even at night and on weekends", "missed_calls": "picks up every call after hours and books the job instead of sending it to voicemail", "hiring_intake": "handles first-response and qualification, so a new hire can focus on hot leads", "lead_volume": "follows up with every lead your campaigns generate, so none go cold", "growth": "scales lead handling as you add offices, vans or campaigns without adding headcount"}, "cta": "Open to a 15-minute call next week? I can show it working on a lead from your own website.", "opt_out": "If this isn't relevant, just reply \"no thanks\" and I won't follow up."}, "status": "awaiting_approval", "facts": [{"text": "Their campaigns brought us a lot of leads, but we struggled to follow up with all of them fast enough.", "source": "reviews", "signal": "slow_response", "id": "F1"}, {"text": "We are looking for an SDR to follow up with inbound leads and qualify discovery calls.", "source": "careers", "signal": "hiring_intake", "id": "F2"}, {"text": "Copperleaf launched a new lead generation package for home builders in January.", "source": "news", "signal": "lead_volume", "id": "F3"}, {"text": "Copperleaf Marketing runs paid ads and lead generation campaigns for home builders and real estate teams across Colorado.", "source": "about", "signal": "lead_volume", "id": "F4"}], "fit": {"score": 90, "qualified": true, "angle": "slow_response", "signals": ["slow_response", "hiring_intake", "lead_volume"], "reasons": ["target industry: marketing agency", "22 employees, inside ideal size", "buying signals: slow response, hiring intake, lead volume"]}, "draft": {"subject": "Faster replies to Copperleaf Marketing leads", "body": "Hi Priya,\n\nOne of your recent reviews said: \"Their campaigns brought us a lot of leads, but we struggled to follow up with all...\"\n\nI build AI lead response agents for teams like yours: it answers every new lead in under a minute, even at night and on weekends.\n\nYou can try a live demo here: durga1111dec-ship-it.github.io/voice-ai-agents\n\nOpen to a 15-minute call next week? I can show it working on a lead from your own website.\n\nBest,\nDurga Kishor\nAI Automation Engineer\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up.", "followups": [{"day": 3, "body": "Hi Priya, bumping this in case it got buried. The short version: an AI agent that answers every new lead in under a minute, even at night and on weekends. Happy to set it up on one of Copperleaf Marketing's real leads so you can see it working.\n\nDurga Kishor"}, {"day": 7, "body": "Hi Priya, last note from me. If faster lead response isn't a priority right now, no problem. If it is, reply with a good time and I'll show you the demo live.\n\nDurga Kishor\n\nIf this isn't relevant, just reply \"no thanks\" and I won't follow up."}], "facts_used": ["F1", "F2"]}, "trace": [{"agent": "Researcher", "summary": "Read 4 pages and found 4 buying signals.", "facts": [{"text": "Their campaigns brought us a lot of leads, but we struggled to follow up with all of them fast enough.", "source": "reviews", "signal": "slow_response", "id": "F1"}, {"text": "We are looking for an SDR to follow up with inbound leads and qualify discovery calls.", "source": "careers", "signal": "hiring_intake", "id": "F2"}, {"text": "Copperleaf launched a new lead generation package for home builders in January.", "source": "news", "signal": "lead_volume", "id": "F3"}, {"text": "Copperleaf Marketing runs paid ads and lead generation campaigns for home builders and real estate teams across Colorado.", "source": "about", "signal": "lead_volume", "id": "F4"}]}, {"agent": "Analyst", "summary": "Qualified: fit score 90/100.", "fit": {"score": 90, "qualified": true, "angle": "slow_response", "signals": ["slow_response", "hiring_intake", "lead_volume"], "reasons": ["target industry: marketing agency", "22 employees, inside ideal size", "buying signals: slow response, hiring intake, lead volume"]}}, {"agent": "Writer", "summary": "Drafted email + 2 follow-ups using F1, F2"}, {"agent": "Reviewer", "summary": "Found 1 issue(s): Body is 130 words (max 120)."}, {"agent": "Writer", "summary": "Revised the draft to fix: too_long"}, {"agent": "Reviewer", "summary": "Passed all checks (98 words)."}], "send_preview": {"to": "priya@copperleaf.example", "sent_on": "2026-12-14", "followups": ["2026-12-17", "2026-12-21"], "summary": "Queued email to priya@copperleaf.example; follow-ups on 2026-12-17 and 2026-12-21."}}, {"id": "northgate-manufacturing", "prospect": {"company": "Northgate Manufacturing", "website": "northgatemfg.example", "industry": "manufacturing", "employees": 900, "location": "Grand Rapids, MI", "contact": {"name": "Alan Brooks", "title": "Procurement Director", "email": "abrooks@northgatemfg.example"}, "pages": {"about": "Northgate Manufacturing produces precision metal components for automotive suppliers.", "careers": "Hiring CNC machinists and quality engineers for our second shift.", "reviews": "Reliable supplier with consistent quality.", "news": "Northgate invested in a new robotic welding line."}, "id": "northgate-manufacturing"}, "offer": {"sender_name": "Durga Kishor", "sender_title": "AI Automation Engineer", "product": "AI lead response agents", "one_liner": "AI agents that answer every call, form and message in under a minute, qualify the lead and book the appointment, 24/7.", "demo_url": "durga1111dec-ship-it.github.io/voice-ai-agents", "target_industries": ["real estate", "home services", "legal", "marketing agency", "dental", "insurance"], "ideal_size": [5, 250], "value_props": {"slow_response": "answers every new lead in under a minute, even at night and on weekends", "missed_calls": "picks up every call after hours and books the job instead of sending it to voicemail", "hiring_intake": "handles first-response and qualification, so a new hire can focus on hot leads", "lead_volume": "follows up with every lead your campaigns generate, so none go cold", "growth": "scales lead handling as you add offices, vans or campaigns without adding headcount"}, "cta": "Open to a 15-minute call next week? I can show it working on a lead from your own website.", "opt_out": "If this isn't relevant, just reply \"no thanks\" and I won't follow up."}, "status": "disqualified", "facts": [], "fit": {"score": 0, "qualified": false, "angle": null, "signals": [], "reasons": ["outside target industries (manufacturing)", "900 employees, outside ideal size"]}, "draft": null, "trace": [{"agent": "Researcher", "summary": "Read 4 pages and found 0 buying signals.", "facts": []}, {"agent": "Analyst", "summary": "Not a fit: fit score 0/100.", "fit": {"score": 0, "qualified": false, "angle": null, "signals": [], "reasons": ["outside target industries (manufacturing)", "900 employees, outside ideal size"]}}, {"agent": "Analyst", "summary": "Stopped: outside target industries (manufacturing); 900 employees, outside ideal size"}]}]</script>
+<script>
+/* Browser port of outreach.agents.review() so human edits in the demo are
+ * re-checked with the same rules. tests/test_parity.py keeps them identical. */
+(function (root) {
+  "use strict";
+  const SPAM = ["guaranteed", "act now", "risk-free", "limited time", "click here", "100%", "!!", "no obligation"];
+  const MAX_WORDS = 120, MAX_SUBJECT = 60;
+
+  function trigrams(text) {
+    const w = text.toLowerCase().match(/[a-z0-9']+/g) || [];
+    const out = [];
+    for (let i = 0; i + 2 < w.length; i++) out.push(w[i] + " " + w[i + 1] + " " + w[i + 2]);
+    return out;
+  }
+  function usesFact(body, facts) {
+    const b = new Set(trigrams(body));
+    return facts.some((f) => trigrams(f.text).filter((t, i, a) => a.indexOf(t) === i && b.has(t)).length >= 2);
+  }
+
+  function review(draft, prospect, facts, offer) {
+    const issues = [];
+    const body = draft.body, subject = draft.subject;
+    const words = (body.match(/\b\w[\w'-]*\b/g) || []).length;
+    if (words > MAX_WORDS) issues.push({ code: "too_long", message: `Body is ${words} words (max ${MAX_WORDS}).` });
+    if (subject.length > MAX_SUBJECT) issues.push({ code: "subject_too_long", message: `Subject is ${subject.length} characters (max ${MAX_SUBJECT}).` });
+    const First = prospect.contact.name.split(" ")[0], first = First.toLowerCase();
+    const lb = body.toLowerCase();
+    if (!["hi ", "hello ", "hey "].some((g) => lb.startsWith(g + first))) issues.push({ code: "no_greeting", message: `Greeting doesn't use ${First}'s name.` });
+    if (!(body + subject).toLowerCase().includes(prospect.company.split(" ")[0].toLowerCase())) issues.push({ code: "not_personalized", message: "Company name not mentioned." });
+    if (!usesFact(body, facts)) issues.push({ code: "no_research", message: "Email doesn't reference anything from the research." });
+    const hits = SPAM.filter((w) => lb.includes(w));
+    if (hits.length) issues.push({ code: "spam_phrase", message: "Spam-trigger phrases: " + hits.join(", "), values: hits });
+    const allowed = facts.map((f) => f.text).concat(Object.values(offer.value_props), [offer.one_liner, offer.cta, offer.demo_url, prospect.company]).join(" ");
+    const allowedNums = new Set(allowed.match(/\d+/g) || []);
+    const nums = [...new Set((body.match(/\d+/g) || []).filter((n) => !allowedNums.has(n)))].sort();
+    if (nums.length) issues.push({ code: "ungrounded_number", message: "Numbers not backed by research: " + nums.join(", "), values: nums });
+    if (!lb.includes("no thanks") && !lb.includes("unsubscribe")) issues.push({ code: "missing_opt_out", message: "No opt-out line." });
+    if (/\{[^}]*\}|\[[A-Z ]+\]/.test(body + subject)) issues.push({ code: "placeholder", message: "Unfilled placeholder in the email." });
+    return { passed: issues.length === 0, issues: issues, words: words };
+  }
+
+  const api = { review, MAX_WORDS, MAX_SUBJECT };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Reviewer = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+{
+  const RUNS = JSON.parse(document.getElementById("runs").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let current = RUNS[0].id, playing = 0;
+
+  $("pick").innerHTML = RUNS.map((r) => `<button data-id="${esc(r.id)}"><b>${esc(r.prospect.company)}</b><small>${esc(r.prospect.industry)} · ${esc(r.prospect.location)}</small></button>`).join("");
+  $("pick").querySelectorAll("button").forEach((b) => (b.onclick = () => select(b.dataset.id)));
+
+  function run() { return RUNS.find((r) => r.id === current); }
+  function select(id) {
+    current = id; playing++;
+    $("pick").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    $("log").innerHTML = '<div class="empty">Press Run agents.</div>';
+    $("fitBox").innerHTML = ""; $("facts").innerHTML = "";
+    $("draftUi").hidden = true; $("draftEmpty").hidden = false; $("draftEmpty").textContent = "The draft appears here after the Reviewer passes it.";
+    document.querySelectorAll(".node").forEach((n) => n.className = n.className.replace(/ ?(active|done)/g, ""));
+    $("runBtn").disabled = false;
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function mark(agent) {
+    document.querySelectorAll(".node").forEach((n) => {
+      if (n.classList.contains("active")) { n.classList.remove("active"); n.classList.add("done"); }
+      if (n.dataset.n === agent) { n.classList.remove("done"); n.classList.add("active"); }
+    });
+  }
+  function addEv(t) {
+    const e = $("log").querySelector(".empty"); if (e) e.remove();
+    const d = document.createElement("div");
+    d.className = "ev" + (t.agent === "Human" ? " human" : "") + (t.summary.startsWith("Found") || t.summary.startsWith("Stopped") ? " warn" : "");
+    d.innerHTML = `<b>${esc(t.agent)}</b>${esc(t.summary)}`;
+    $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
+  }
+  function showFacts(facts) {
+    if (!facts.length) { $("facts").innerHTML = '<div class="empty">No buying signals found on the website.</div>'; return; }
+    $("facts").innerHTML = "<h4>Research · grounded in the company's own pages</h4>" + facts.map((f) =>
+      `<div class="fact"><span class="tag">${esc(f.signal.replace(/_/g, " "))}</span><span class="tag src">${esc(f.source)}</span>${esc(f.text)}</div>`).join("");
+  }
+  function showFit(fit) {
+    $("fitBox").innerHTML = `<div class="score"><b>${fit.score}</b><div class="meter"><i id="meter"></i></div><span class="${fit.qualified ? "" : "disq"}">${fit.qualified ? "Qualified" : "Not a fit"}</span></div>
+      <ul class="reasons">${fit.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
+    requestAnimationFrame(() => { $("meter").style.width = fit.score + "%"; });
+  }
+
+  async function play() {
+    const my = ++playing, r = run();
+    $("runBtn").disabled = true;
+    $("log").innerHTML = ""; $("facts").innerHTML = ""; $("fitBox").innerHTML = "";
+    $("draftUi").hidden = true; $("draftEmpty").hidden = false; $("draftEmpty").textContent = "Agents are working…";
+    document.querySelectorAll(".node").forEach((n) => n.classList.remove("active", "done"));
+    const fast = window.__fastDemo ? 0 : 1;
+    for (const t of r.trace) {
+      if (my !== playing) return;
+      mark(t.agent); addEv(t);
+      if (t.facts) showFacts(t.facts);
+      if (t.fit) showFit(t.fit);
+      await sleep(fast * 900);
+    }
+    if (my !== playing) return;
+    if (r.status === "disqualified") {
+      document.querySelectorAll(".node").forEach((n) => n.classList.remove("active"));
+      $("draftEmpty").textContent = "No email written: the Analyst stopped this lead because it isn't a fit. That saves your sending reputation and your time.";
+      $("runBtn").disabled = false; return;
+    }
+    mark("Human");
+    showDraft(r);
+    $("runBtn").disabled = false;
+  }
+
+  function showDraft(r) {
+    $("draftEmpty").hidden = true; $("draftUi").hidden = false;
+    $("subj").value = r.draft.subject; $("body").value = r.draft.body;
+    $("editNote").textContent = ""; $("outbox").className = "outbox"; $("outbox").innerHTML = "";
+    $("approveBtn").disabled = false; $("rejectBtn").disabled = false; $("subj").disabled = false; $("body").disabled = false;
+    $("fus").innerHTML = r.draft.followups.map((f) => `<div class="fu"><b>Follow-up · day ${f.day}</b>\n${esc(f.body)}</div>`).join("");
+    recheck();
+  }
+  function recheck() {
+    const r = run();
+    const draft = { subject: $("subj").value, body: $("body").value };
+    const res = window.Reviewer.review(draft, r.prospect, r.facts, r.offer);
+    const failed = new Set(res.issues.map((i) => i.code));
+    const LABELS = [["too_long", "Under " + window.Reviewer.MAX_WORDS + " words (" + res.words + ")"], ["subject_too_long", "Short subject line"], ["no_greeting", "Greets by first name"],
+      ["not_personalized", "Mentions the company"], ["no_research", "Uses real research"], ["spam_phrase", "No spam phrases"],
+      ["ungrounded_number", "No invented numbers"], ["missing_opt_out", "Has opt-out line"], ["placeholder", "No placeholders"]];
+    $("checks").innerHTML = LABELS.map(([c, l]) => `<li class="${failed.has(c) ? "fail" : ""}" data-code="${c}">${esc(l)}</li>`).join("");
+    const edited = draft.subject !== r.draft.subject || draft.body !== r.draft.body;
+    $("editNote").textContent = edited ? (res.passed ? "Edited · re-checked by the Reviewer" : "Edited · fix the red checks before approving") : "";
+    $("approveBtn").disabled = !res.passed;
+    return res;
+  }
+  $("subj").addEventListener("input", recheck);
+  $("body").addEventListener("input", recheck);
+
+  function finish(action) {
+    const r = run();
+    addEv({ agent: "Human", summary: action === "approve" ? "Approved the email." : "Rejected the email." });
+    $("approveBtn").disabled = true; $("rejectBtn").disabled = true; $("subj").disabled = true; $("body").disabled = true;
+    if (action === "reject") { mark(""); $("editNote").textContent = "Rejected. Nothing was sent."; return; }
+    mark("Sender");
+    const s = r.send_preview;
+    addEv({ agent: "Sender", summary: s.summary });
+    $("outbox").className = "outbox show";
+    $("outbox").innerHTML = `<div class="fu"><b>Queued in outbox</b>\nTo: ${esc(s.to)}\nSend: ${esc(s.sent_on)} · follow-ups ${esc(s.followups.join(" and "))}\nMode: dry-run (no real email is sent from the demo)</div>`;
+    setTimeout(() => document.querySelectorAll(".node").forEach((n) => { if (n.classList.contains("active")) { n.classList.remove("active"); n.classList.add("done"); } }), 600);
+  }
+  $("approveBtn").onclick = () => finish("approve");
+  $("rejectBtn").onclick = () => finish("reject");
+  $("runBtn").onclick = play;
+  select(current);
+  window.__outreachDemo = { select, play, recheck };
+}
+</script>
+</body>
+</html>
