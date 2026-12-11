@@ -1,0 +1,28 @@
+{
+  "sender_name": "Durga Kishor",
+  "sender_title": "AI Automation Engineer",
+  "product": "AI lead response agents",
+  "one_liner": "AI agents that answer every call, form and message in under a minute, qualify the lead and book the appointment, 24/7.",
+  "demo_url": "durga1111dec-ship-it.github.io/voice-ai-agents",
+  "target_industries": [
+    "real estate",
+    "home services",
+    "legal",
+    "marketing agency",
+    "dental",
+    "insurance"
+  ],
+  "ideal_size": [
+    5,
+    250
+  ],
+  "value_props": {
+    "slow_response": "answers every new lead in under a minute, even at night and on weekends",
+    "missed_calls": "picks up every call after hours and books the job instead of sending it to voicemail",
+    "hiring_intake": "handles first-response and qualification, so a new hire can focus on hot leads",
+    "lead_volume": "follows up with every lead your campaigns generate, so none go cold",
+    "growth": "scales lead handling as you add offices, vans or campaigns without adding headcount"
+  },
+  "cta": "Open to a 15-minute call next week? I can show it working on a lead from your own website.",
+  "opt_out": "If this isn't relevant, just reply \"no thanks\" and I won't follow up."
+}
