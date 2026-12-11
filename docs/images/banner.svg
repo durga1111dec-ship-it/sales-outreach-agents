@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e1116"/>
+      <stop offset="1" stop-color="#1d1a14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle">
+    <g fill="none" stroke="#3a4250" stroke-width="2">
+      <path d="M842 140 H 902"/><path d="M1002 140 H 1062"/><path d="M952 166 V 214"/><path d="M902 240 H 842"/><path d="M792 266 V 314"/>
+    </g>
+    <rect x="742" y="114" width="100" height="52" rx="12" fill="#1c232d" stroke="#f5a524"/><text x="792" y="146" fill="#f5c36a">Research</text>
+    <rect x="902" y="114" width="100" height="52" rx="12" fill="#1c232d" stroke="#f5a524"/><text x="952" y="146" fill="#f5c36a">Qualify</text>
+    <rect x="1062" y="114" width="100" height="52" rx="12" fill="#1c232d" stroke="#f5a524"/><text x="1112" y="146" fill="#f5c36a">Write</text>
+    <rect x="902" y="214" width="100" height="52" rx="12" fill="#1c232d" stroke="#f5a524" stroke-dasharray="5 4"/><text x="952" y="246" fill="#f5c36a">Review</text>
+    <rect x="732" y="214" width="120" height="52" rx="12" fill="#f5a524"/><text x="792" y="246" fill="#141414">Human ✓</text>
+    <rect x="742" y="314" width="100" height="52" rx="12" fill="#1c232d" stroke="#3ecf8e"/><text x="792" y="346" fill="#7fe3b6">Send</text>
+    <path d="M1112 166 Q 1112 240 1002 240" fill="none" stroke="#3a4250" stroke-width="2"/>
+  </g>
+  <text x="80" y="170" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="700" fill="#e8edf3">Sales Outreach Agents</text>
+  <text x="80" y="222" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="25" fill="#94a1b2">Research · qualify · write · self-review · human approval</text>
+  <text x="80" y="340" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#5d6b7e">LangGraph · FastAPI · OpenAI (optional) · Human-in-the-loop</text>
+</svg>
